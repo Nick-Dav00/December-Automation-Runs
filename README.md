@@ -1,38 +1,3 @@
-# December Automation Run Tracker (Shared Team Web App)
-
-A multi-user web application and REST API to log, track, and analyze December 2026 automation runs, start/end timestamps, loop counts, failure refcodes, and Jupiter ticket numbers across target systems **B59**, **B502**, **B24**, and **B205** with a central **SQLite database**.
-
----
-
-## 🚀 Quick Start (Team Hosting)
-
-### Method 1: Run directly with Python (No installation needed)
-From the `december_runs` directory, run:
-```bash
-./start.sh
-```
-Or directly:
-```bash
-python3 server.py --host 0.0.0.0 --port 8080
-```
-Then open:
-- **On your machine**: [http://localhost:8080](http://localhost:8080)
-- **For your teammates on the network/VPN**: `http://<your-ip-or-hostname>:8080`
-
----
-
-### Method 2: Run with Docker / Podman
-To build and run in a container:
-```bash
-# Build container image
-docker build -t december-runs december_runs/
-
-# Run container with persistent database volume
-docker run -d -p 8080:8080 -v $(pwd)/december_runs/data:/app/data --name december-tracker december-runs
-```
-
----
-
 ## 🛠️ Features Included
 
 1. **Shared Multi-User Database**:
