@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>December Automation Run Tracker</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-focus: #3b82f6;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-subtle: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --ok-border: #86efac;
+      --fail: #dc2626;
+      --fail-bg: #fee2e2;
+      --fail-border: #fca5a5;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --warning-border: #fde68a;
+      --ticket: #7c3aed;
+      --ticket-bg: #f5f3ff;
+      --ticket-border: #ddd6fe;
+      --radius: 8px;
+      --radius-lg: 12px;
+      --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 60px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-title h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .header-title .tag {
+      font-size: 13px;
+      font-weight: 600;
+      background: #eff6ff;
+      color: var(--accent);
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+    }
+    .header-title p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: #cbd5e1;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn-danger {
+      color: var(--fail);
+      border-color: var(--fail-border);
+      background: #fff;
+    }
+    .btn-danger:hover {
+      background: var(--fail-bg);
+    }
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    .btn-link {
+      background: none;
+      border: none;
+      color: var(--accent);
+      cursor: pointer;
+      padding: 0;
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--border);
+    }
+    .kpi-card.blue::before { background: var(--accent); }
+    .kpi-card.green::before { background: var(--ok); }
+    .kpi-card.red::before { background: var(--fail); }
+    .kpi-card.purple::before { background: var(--ticket); }
+    .kpi-card.amber::before { background: var(--warning); }
+    
+    .kpi-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 4px;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Layout Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 410px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 1020px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Card Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Form Styles */
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .form-group label .required {
+      color: var(--fail);
+      margin-left: 2px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-control:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+    .help-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* System Tabs Selector */
+    .system-tabs-container {
+      margin-bottom: 6px;
+    }
+    .system-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) auto;
+      gap: 6px;
+    }
+    @media (max-width: 480px) {
+      .system-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .system-tab {
+      padding: 8px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .system-tab:hover {
+      background: var(--surface-subtle);
+      border-color: #cbd5e1;
+      color: var(--text);
+    }
+    .system-tab.active {
+      background: #eff6ff;
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+    .system-tab.active[data-system="B59"] {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+    .system-tab.active[data-system="B502"] {
+      background: #faf5ff;
+      border-color: #9333ea;
+      color: #7e22ce;
+    }
+    .system-tab.active[data-system="B24"] {
+      background: #f0fdf4;
+      border-color: #16a34a;
+      color: #15803d;
+    }
+    .system-tab.active[data-system="B205"] {
+      background: #fff7ed;
+      border-color: #ea580c;
+      color: #c2410c;
+    }
+
+    /* Status Selector Buttons */
+    .status-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .status-btn {
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .status-btn.pass-btn.active {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+    .status-btn.fail-btn.active {
+      background: var(--fail-bg);
+      border-color: var(--fail);
+      color: var(--fail);
+    }
+
+    /* Failure Details Card inside Form */
+    .failure-section {
+      background: #fff5f5;
+      border: 1px solid var(--fail-border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 16px;
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .failure-section.visible {
+      display: block;
+    }
+    .failure-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--fail);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Filter & Search Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding-left: 32px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* Table Styles */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+    th {
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-pass {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid var(--ok-border);
+    }
+    .badge-fail {
+      background: var(--fail-bg);
+      color: var(--fail);
+      border: 1px solid var(--fail-border);
+    }
+    .badge-system {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .badge-system-b59 {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+    .badge-system-b502 {
+      background: #faf5ff;
+      color: #7e22ce;
+      border: 1px solid #e9d5ff;
+    }
+    .badge-system-b24 {
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+    .badge-system-b205 {
+      background: #fff7ed;
+      color: #c2410c;
+      border: 1px solid #fed7aa;
+    }
+    .badge-system-other {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .badge-ref {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .badge-ticket {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--ticket-bg);
+      color: var(--ticket);
+      border: 1px solid var(--ticket-border);
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge-ticket:hover {
+      background: #ede9fe;
+      border-color: #c4b5fd;
+    }
+    .badge-loop {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 12px;
+    }
+    .badge-duration {
+      font-size: 11px;
+      font-weight: 600;
+      color: #0369a1;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      padding: 1px 6px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 3px;
+    }
+
+    /* Empty state */
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+    .empty-state svg {
+      width: 48px;
+      height: 48px;
+      stroke: var(--text-subtle);
+      margin-bottom: 12px;
+    }
+
+    /* Analytics / Breakdown Sections */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      margin-top: 24px;
+    }
+    @media (max-width: 1024px) {
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .breakdown-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--surface-subtle);
+      font-size: 13px;
+    }
+    .breakdown-bar-bg {
+      height: 6px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .breakdown-bar-fill {
+      height: 100%;
+      background: var(--ok);
+      border-radius: 999px;
+    }
+
+    /* Toast notification */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      box-shadow: var(--shadow-md);
+      display: none;
+      z-index: 1000;
+      animation: slideUp 0.2s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <header>
+    <div class="header-title">
+      <h1>
+        <span>⚡ December Automation Runs</span>
+        <span class="tag">Dec 2026</span>
+        <span id="syncStatusBadge" class="badge" style="background: #f1f5f9; color: #475569; font-size: 11px;">
+          ⏳ Connecting...
+        </span>
+      </h1>
+      <p>Multi-user team dashboard for automation runs on systems <strong>B59, B502, B24, B205</strong> with real-time SQLite database sync.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn" onclick="exportCSV()" title="Export all runs to CSV spreadsheet">
+        📥 Export CSV
+      </button>
+      <button class="btn" onclick="exportJSON()" title="Backup runs to JSON file">
+        💾 Export JSON
+      </button>
+      <button class="btn" onclick="triggerImport()" title="Restore or import runs from JSON">
+        📤 Import JSON
+      </button>
+      <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="handleFileImport(event)">
+      <button class="btn btn-danger btn-sm" onclick="clearAllRuns()" title="Clear all recorded runs">
+        🗑️ Reset
+      </button>
+    </div>
+  </header>
+
+  <!-- Summary Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card blue">
+      <span class="kpi-label">Total Executions</span>
+      <span class="kpi-value" id="kpiTotalRuns">0</span>
+      <span class="kpi-sub" id="kpiTotalLoops">0 total loops</span>
+    </div>
+    <div class="kpi-card green">
+      <span class="kpi-label">Passed Runs</span>
+      <span class="kpi-value" id="kpiPassed">0</span>
+      <span class="kpi-sub" id="kpiPassRate">0% success rate</span>
+    </div>
+    <div class="kpi-card red">
+      <span class="kpi-label">Failed Runs</span>
+      <span class="kpi-value" id="kpiFailed">0</span>
+      <span class="kpi-sub" id="kpiFailRate">0% failure rate</span>
+    </div>
+    <div class="kpi-card purple">
+      <span class="kpi-label">Jupiter Tickets</span>
+      <span class="kpi-value" id="kpiTickets">0</span>
+      <span class="kpi-sub" id="kpiTicketsSub">0 linked to fails</span>
+    </div>
+    <div class="kpi-card amber">
+      <span class="kpi-label">Avg Loops / Run</span>
+      <span class="kpi-value" id="kpiAvgLoops">0</span>
+      <span class="kpi-sub">Iterations per run</span>
+    </div>
+  </div>
+
+  <!-- Main Content Grid: Form (Left) & Run History (Right) -->
+  <div class="main-grid">
+    
+    <!-- Left Column: Log Run Form -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span>📝 Log Automation Run</span>
+        </h2>
+        <span id="formModeBadge" style="display:none;" class="badge badge-fail">Editing Run</span>
+      </div>
+
+      <form id="runForm" onsubmit="handleFormSubmit(event)">
+        <input type="hidden" id="editRunId" value="">
+
+        <!-- Choose System (Tabs) -->
+        <div class="form-group">
+          <label><span>Target System <span class="required">*</span></span></label>
+          <div class="system-tabs-container">
+            <div class="system-tabs">
+              <button type="button" class="system-tab active" data-system="B59" onclick="selectSystem('B59')">
+                🖥️ B59
+              </button>
+              <button type="button" class="system-tab" data-system="B502" onclick="selectSystem('B502')">
+                🖥️ B502
+              </button>
+              <button type="button" class="system-tab" data-system="B24" onclick="selectSystem('B24')">
+                🖥️ B24
+              </button>
+              <button type="button" class="system-tab" data-system="B205" onclick="selectSystem('B205')">
+                🖥️ B205
+              </button>
+              <button type="button" class="system-tab" data-system="OTHER" onclick="selectSystem('OTHER')" title="Custom system">
+                ✏️ Other
+              </button>
+            </div>
+          </div>
+          <input type="hidden" id="selectedSystem" value="B59">
+          <div id="otherSystemContainer" style="display:none; margin-top: 8px;">
+            <input 
+              type="text" 
+              id="customSystemInput" 
+              class="form-control" 
+              placeholder="Enter custom system name..."
+            >
+          </div>
+          <div class="help-text">Select which system this automation was run on.</div>
+        </div>
+
+        <!-- Automation Name -->
+        <div class="form-group">
+          <label for="automationName"><span>Automation Name / ID <span class="required">*</span></span></label>
+          <input 
+            type="text" 
+            id="automationName" 
+            class="form-control" 
+            placeholder="e.g. OPEN_FRU, BMC_RESET, POWER_CYCLE..." 
+            required 
+            list="automationSuggestions"
+            autocomplete="off"
+          >
+          <datalist id="automationSuggestions">
+            <option value="BMC_RESET">
+            <option value="OPEN_FRU">
+            <option value="POWER_CYCLE">
+            <option value="MEMORY_DIAG">
+            <option value="CHASSIS_INVENTORY">
+            <option value="PCIE_LINK_TEST">
+            <option value="FIRMWARE_FLASH">
+            <option value="THERMAL_STRESS_TEST">
+            <option value="HOST_BOOT_SEQUENCE">
+          </datalist>
+          <div class="help-text">Type or select the automation test/workflow name.</div>
+        </div>
+
+        <!-- Status Selection -->
+        <div class="form-group">
+          <label><span>Run Status <span class="required">*</span></span></label>
+          <div class="status-picker">
+            <button type="button" id="btnStatusPass" class="status-btn pass-btn active" onclick="setStatus('PASSED')">
+              ✅ Passed
+            </button>
+            <button type="button" id="btnStatusFail" class="status-btn fail-btn" onclick="setStatus('FAILED')">
+              ❌ Failed
+            </button>
+          </div>
+          <input type="hidden" id="runStatus" value="PASSED">
+        </div>
+
+        <!-- Start Time -->
+        <div class="form-group">
+          <label for="startDate">
+            <span>Start Time <span class="required">*</span></span>
+            <button type="button" class="btn-link" onclick="setStartToNow()">Set Now</button>
+          </label>
+          <input 
+            type="datetime-local" 
+            id="startDate" 
+            class="form-control"
+            required
+            oninput="updateDurationPreview()"
+          >
+        </div>
+
+        <!-- End Time (Underneath Start Time) -->
+        <div class="form-group">
+          <label for="endDate">
+            <span>End Time</span>
+            <button type="button" class="btn-link" onclick="setEndToNow()">Set Now</button>
+          </label>
+          <input 
+            type="datetime-local" 
+            id="endDate" 
+            class="form-control"
+            oninput="updateDurationPreview()"
+          >
+          <div id="durationPreviewText" style="font-size: 12px; color: var(--accent); font-weight: 600; margin-top: 6px; display: none;"></div>
+        </div>
+
+        <!-- Loops Count -->
+        <div class="form-group">
+          <label for="loopCount"><span>Number of Times Looped <span class="required">*</span></span></label>
+          <input 
+            type="number" 
+            id="loopCount" 
+            class="form-control" 
+            min="1" 
+            step="1" 
+            value="1" 
+            required
+          >
+          <div class="help-text">How many iterations / cycles did this run execute?</div>
+        </div>
+
+        <!-- Failure Details Section (Active when Failed) -->
+        <div id="failureSection" class="failure-section">
+          <div class="failure-section-title">
+            ⚠️ Failure Tracking Details
+          </div>
+          
+          <div class="form-group">
+            <label for="refCode"><span>Failure Ref Code <span class="required" id="refReqIndicator">*</span></span></label>
+            <input 
+              type="text" 
+              id="refCode" 
+              class="form-control" 
+              placeholder="e.g. ERR_0x8401, REF_FRU_TIMEOUT, RC_502..."
+            >
+            <div class="help-text">Error code or reference code from the failure output.</div>
+          </div>
+        </div>
+
+        <!-- Jupiter Ticket Tracking -->
+        <div class="form-group">
+          <label for="jupiterTicket"><span>Jupiter Ticket Number(s)</span></label>
+          <input 
+            type="text" 
+            id="jupiterTicket" 
+            class="form-control" 
+            placeholder="e.g. JUP-49210, JUP-10293 (comma separated)"
+          >
+          <div class="help-text">Track associated Jupiter defect or issue tickets.</div>
+        </div>
+
+        <!-- Notes / Comments -->
+        <div class="form-group">
+          <label for="runNotes"><span>Notes / Observations</span></label>
+          <textarea 
+            id="runNotes" 
+            class="form-control" 
+            rows="2" 
+            placeholder="Additional logs, root cause, or reproduction steps..."
+          ></textarea>
+        </div>
+
+        <!-- Actions -->
+        <div style="display: flex; gap: 8px; margin-top: 20px;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;" id="btnSubmitForm">
+            ➕ Log Automation Run
+          </button>
+          <button type="button" class="btn" onclick="resetForm()" id="btnCancelEdit" style="display:none;">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Right Column: Runs Table & Filters -->
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span>📋 December Run History</span>
+            <span id="runCountBadge" class="badge" style="background: #e2e8f0; color: #334155;">0 runs</span>
+          </h2>
+          <div>
+            <label for="sortOrder" style="font-size: 12px; color: var(--text-muted); margin-right: 4px;">Sort by:</label>
+            <select id="sortOrder" class="btn btn-sm" onchange="renderRunsTable()">
+              <option value="date-desc">Start Time (Newest First)</option>
+              <option value="date-asc">Start Time (Oldest First)</option>
+              <option value="duration-desc">Duration (Longest First)</option>
+              <option value="loops-desc">Loops (High to Low)</option>
+              <option value="status">Status (Failed First)</option>
+              <option value="system">System (A-Z)</option>
+              <option value="name">Automation Name (A-Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Filters & Search -->
+        <div class="filter-bar">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input 
+              type="text" 
+              id="filterSearch" 
+              class="form-control" 
+              placeholder="Search by system, automation, refcode, ticket, or notes..." 
+              oninput="renderRunsTable()"
+            >
+          </div>
+
+          <select id="filterSystem" class="form-control" style="width: auto; font-weight: 600;" onchange="renderRunsTable()">
+            <option value="ALL">All Systems</option>
+            <option value="B59">🖥️ B59</option>
+            <option value="B502">🖥️ B502</option>
+            <option value="B24">🖥️ B24</option>
+            <option value="B205">🖥️ B205</option>
+          </select>
+          
+          <select id="filterStatus" class="form-control" style="width: auto;" onchange="renderRunsTable()">
+            <option value="ALL">All Statuses</option>
+            <option value="PASSED">Passed Only</option>
+            <option value="FAILED">Failed Only</option>
+          </select>
+
+          <select id="filterTickets" class="form-control" style="width: auto;" onchange="renderRunsTable()">
+            <option value="ALL">All Runs</option>
+            <option value="WITH_TICKETS">Has Jupiter Ticket</option>
+            <option value="WITH_REF">Has Ref Code</option>
+          </select>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Execution Time & Duration</th>
+                <th>System</th>
+                <th>Automation</th>
+                <th>Status</th>
+                <th>Loops</th>
+                <th>Failure Ref Code</th>
+                <th>Jupiter Ticket(s)</th>
+                <th>Notes</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="runsTableBody">
+              <!-- Rendered via JavaScript -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty state placeholder -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+          </svg>
+          <div style="font-weight: 600; font-size: 15px; color: var(--text);">No automation runs found</div>
+          <div style="font-size: 13px; margin-top: 4px;">Log your first December automation run using the form on the left.</div>
+        </div>
+      </div>
+
+      <!-- Analytics Breakdown Sections -->
+      <div class="analytics-grid">
+        <!-- System Breakdown -->
+        <div class="panel" style="margin-bottom: 0;">
+          <div class="panel-header">
+            <h3 class="panel-title">🖥️ Runs by System</h3>
+          </div>
+          <div id="breakdownSystemList">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Automation Breakdown -->
+        <div class="panel" style="margin-bottom: 0;">
+          <div class="panel-header">
+            <h3 class="panel-title">📊 Runs by Automation</h3>
+          </div>
+          <div id="breakdownAutomationList">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Jupiter Tickets & Refcodes Watchlist -->
+        <div class="panel" style="margin-bottom: 0;">
+          <div class="panel-header">
+            <h3 class="panel-title">🪐 Jupiter Tickets & Failures</h3>
+          </div>
+          <div id="breakdownTicketsList">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    December Automation Run Tracker &bull; Multi-User Central Database &bull; Made with IBM Bob
+  </footer>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'december_automation_runs_2026';
+  let runs = [];
+  let isApiOnline = false;
+  let isEditingMode = false;
+  let pollInterval = null;
+
+  // Initial Seed Data with start and end times (fallback)
+  const DEFAULT_SEED_DATA = [
+    {
+      id: 'run-1733054400000',
+      startDate: '2026-12-01T08:30',
+      endDate: '2026-12-01T09:15',
+      system: 'B59',
+      automationName: 'BMC_RESET',
+      status: 'PASSED',
+      loopCount: 5,
+      refCode: '',
+      jupiterTicket: 'JUP-48190',
+      notes: 'Executed 5 continuous warm reset cycles successfully.'
+    },
+    {
+      id: 'run-1733058000000',
+      startDate: '2026-12-01T09:45',
+      endDate: '2026-12-01T10:12',
+      system: 'B502',
+      automationName: 'OPEN_FRU',
+      status: 'FAILED',
+      loopCount: 3,
+      refCode: 'ERR_FRU_TIMEOUT_0x42',
+      jupiterTicket: 'JUP-48215',
+      notes: 'Failed on loop 3 during concurrent maintenance unlatch verification.'
+    },
+    {
+      id: 'run-1733061600000',
+      startDate: '2026-12-01T11:15',
+      endDate: '2026-12-01T12:45',
+      system: 'B24',
+      automationName: 'POWER_CYCLE',
+      status: 'PASSED',
+      loopCount: 10,
+      refCode: '',
+      jupiterTicket: '',
+      notes: '10 full AC power cycles completed without voltage drops.'
+    },
+    {
+      id: 'run-1733065200000',
+      startDate: '2026-12-01T13:00',
+      endDate: '2026-12-01T13:20',
+      system: 'B205',
+      automationName: 'PCIE_LINK_TEST',
+      status: 'FAILED',
+      loopCount: 1,
+      refCode: 'RC_PCIE_DEGRADED_GEN3',
+      jupiterTicket: 'JUP-48301',
+      notes: 'Slot 2 PCIe link trained at Gen 3 x4 instead of Gen 4 x16.'
+    }
+  ];
+
+  // Initialize
+  async function init() {
+    setDefaultDateTime();
+    await loadRuns();
+    renderAll();
+    startLivePolling();
+  }
+
+  function startLivePolling() {
+    if (pollInterval) clearInterval(pollInterval);
+    // Poll every 6 seconds if live API is available
+    pollInterval = setInterval(async () => {
+      if (!isEditingMode && window.location.protocol.startsWith('http')) {
+        await loadRuns(true);
+      }
+    }, 6000);
+  }
+
+  function updateSyncBadge(online, lastSyncTime) {
+    const badge = document.getElementById('syncStatusBadge');
+    if (!badge) return;
+    if (online) {
+      badge.style.background = '#dcfce7';
+      badge.style.color = '#15803d';
+      badge.style.border = '1px solid #86efac';
+      badge.innerHTML = `🟢 Live Database Sync &bull; ${lastSyncTime || 'Now'}`;
+    } else {
+      badge.style.background = '#fef3c7';
+      badge.style.color = '#b45309';
+      badge.style.border = '1px solid #fde68a';
+      badge.innerHTML = `🟡 Local Offline Mode`;
+    }
+  }
+
+  async function loadRuns(silent = false) {
+    const isHttp = window.location.protocol.startsWith('http');
+    if (isHttp) {
+      try {
+        const res = await fetch('/api/runs');
+        if (res.ok) {
+          const data = await res.json();
+          runs = data;
+          isApiOnline = true;
+          const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          updateSyncBadge(true, timeStr);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(runs));
+          renderAll();
+          return;
+        }
+      } catch (err) {
+        console.warn('Backend API unreachable, falling back to localStorage', err);
+      }
+    }
+
+    // Fallback to localStorage
+    isApiOnline = false;
+    updateSyncBadge(false);
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try {
+        runs = JSON.parse(raw);
+      } catch (e) {
+        runs = DEFAULT_SEED_DATA;
+      }
+    } else {
+      runs = DEFAULT_SEED_DATA;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(runs));
+    }
+    renderAll();
+  }
+
+  function formatDateTimeLocal(d) {
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    const hours = String(d.getHours()).padStart(2, '0');
+    const minutes = String(d.getMinutes()).padStart(2, '0');
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
+  }
+
+  function setDefaultDateTime() {
+    const now = new Date();
+    document.getElementById('startDate').value = formatDateTimeLocal(now);
+    document.getElementById('endDate').value = '';
+    updateDurationPreview();
+  }
+
+  function setStartToNow() {
+    document.getElementById('startDate').value = formatDateTimeLocal(new Date());
+    updateDurationPreview();
+  }
+
+  function setEndToNow() {
+    document.getElementById('endDate').value = formatDateTimeLocal(new Date());
+    updateDurationPreview();
+  }
+
+  function calculateDurationMinutes(startStr, endStr) {
+    if (!startStr || !endStr) return null;
+    const start = new Date(startStr);
+    const end = new Date(endStr);
+    const diffMs = end - start;
+    if (isNaN(diffMs) || diffMs < 0) return null;
+    return Math.round(diffMs / (1000 * 60));
+  }
+
+  function formatDurationText(startStr, endStr) {
+    const mins = calculateDurationMinutes(startStr, endStr);
+    if (mins === null) return null;
+    if (mins < 1) return '< 1 min';
+    if (mins < 60) return `${mins}m`;
+    const hours = Math.floor(mins / 60);
+    const remMins = mins % 60;
+    return remMins > 0 ? `${hours}h ${remMins}m` : `${hours}h`;
+  }
+
+  function updateDurationPreview() {
+    const startStr = document.getElementById('startDate').value;
+    const endStr = document.getElementById('endDate').value;
+    const previewEl = document.getElementById('durationPreviewText');
+
+    if (startStr && endStr) {
+      const dur = formatDurationText(startStr, endStr);
+      if (dur) {
+        previewEl.innerHTML = `⏱️ Calculated Duration: <strong>${dur}</strong>`;
+        previewEl.style.display = 'block';
+        return;
+      }
+    }
+    previewEl.style.display = 'none';
+  }
+
+  function selectSystem(systemName) {
+    document.getElementById('selectedSystem').value = systemName;
+    const tabs = document.querySelectorAll('.system-tab');
+    tabs.forEach(tab => {
+      if (tab.getAttribute('data-system') === systemName) {
+        tab.classList.add('active');
+      } else {
+        tab.classList.remove('active');
+      }
+    });
+
+    const otherContainer = document.getElementById('otherSystemContainer');
+    const customInput = document.getElementById('customSystemInput');
+    if (systemName === 'OTHER') {
+      otherContainer.style.display = 'block';
+      setTimeout(() => customInput.focus(), 50);
+    } else {
+      otherContainer.style.display = 'none';
+    }
+  }
+
+  function getSystemBadgeClass(sys) {
+    const s = (sys || '').toUpperCase();
+    if (s === 'B59') return 'badge-system badge-system-b59';
+    if (s === 'B502') return 'badge-system badge-system-b502';
+    if (s === 'B24') return 'badge-system badge-system-b24';
+    if (s === 'B205') return 'badge-system badge-system-b205';
+    return 'badge-system badge-system-other';
+  }
+
+  function setStatus(status) {
+    document.getElementById('runStatus').value = status;
+    const btnPass = document.getElementById('btnStatusPass');
+    const btnFail = document.getElementById('btnStatusFail');
+    const failSection = document.getElementById('failureSection');
+    const refCodeInput = document.getElementById('refCode');
+    const refReq = document.getElementById('refReqIndicator');
+
+    if (status === 'PASSED') {
+      btnPass.classList.add('active');
+      btnFail.classList.remove('active');
+      failSection.classList.remove('visible');
+      if (refReq) refReq.style.display = 'none';
+    } else {
+      btnFail.classList.add('active');
+      btnPass.classList.remove('active');
+      failSection.classList.add('visible');
+      if (refReq) refReq.style.display = 'inline';
+      setTimeout(() => refCodeInput.focus(), 50);
+    }
+  }
+
+  async function handleFormSubmit(e) {
+    e.preventDefault();
+    const editId = document.getElementById('editRunId').value;
+    const name = document.getElementById('automationName').value.trim();
+    const status = document.getElementById('runStatus').value;
+    const loopCount = parseInt(document.getElementById('loopCount').value, 10) || 1;
+    const refCode = document.getElementById('refCode').value.trim();
+    const jupiterTicket = document.getElementById('jupiterTicket').value.trim();
+    const startDate = document.getElementById('startDate').value || new Date().toISOString();
+    const endDate = document.getElementById('endDate').value || '';
+    const notes = document.getElementById('runNotes').value.trim();
+
+    let chosenSystem = document.getElementById('selectedSystem').value;
+    if (chosenSystem === 'OTHER') {
+      const customSys = document.getElementById('customSystemInput').value.trim();
+      chosenSystem = customSys || 'OTHER';
+    }
+
+    if (!name) {
+      showToast('Please enter an automation name');
+      return;
+    }
+
+    if (startDate && endDate && new Date(endDate) < new Date(startDate)) {
+      showToast('⚠️ Note: End time is before Start time.');
+    }
+
+    const payload = {
+      id: editId || 'run-' + Date.now(),
+      system: chosenSystem,
+      automationName: name,
+      status,
+      loopCount,
+      refCode: status === 'PASSED' ? (refCode || '') : refCode,
+      jupiterTicket,
+      startDate,
+      endDate,
+      notes
+    };
+
+    if (isApiOnline) {
+      try {
+        const url = editId ? `/api/runs/${editId}` : '/api/runs';
+        const method = editId ? 'PUT' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('API save failed');
+        showToast(editId ? `Saved changes to ${chosenSystem} - "${name}"` : `Logged ${chosenSystem} run: "${name}" (${status})`);
+        await loadRuns();
+      } catch (err) {
+        showToast('⚠️ Server error, saved locally');
+        saveLocalFallback(payload, editId);
+      }
+    } else {
+      saveLocalFallback(payload, editId);
+    }
+
+    resetForm();
+    renderAll();
+  }
+
+  function saveLocalFallback(payload, editId) {
+    if (editId) {
+      const idx = runs.findIndex(r => r.id === editId);
+      if (idx !== -1) runs[idx] = payload;
+    } else {
+      runs.unshift(payload);
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(runs));
+    showToast(editId ? `Updated run locally` : `Logged run locally (${payload.status})`);
+  }
+
+  function editRun(id) {
+    const run = runs.find(r => r.id === id);
+    if (!run) return;
+
+    isEditingMode = true;
+    document.getElementById('editRunId').value = run.id;
+    document.getElementById('automationName').value = run.automationName;
+    document.getElementById('loopCount').value = run.loopCount;
+    document.getElementById('refCode').value = run.refCode || '';
+    document.getElementById('jupiterTicket').value = run.jupiterTicket || '';
+    document.getElementById('startDate').value = run.startDate || run.date || '';
+    document.getElementById('endDate').value = run.endDate || '';
+    document.getElementById('runNotes').value = run.notes || '';
+
+    const standardSystems = ['B59', 'B502', 'B24', 'B205'];
+    const currentSys = run.system || run.targetNode || 'B59';
+    if (standardSystems.includes(currentSys)) {
+      selectSystem(currentSys);
+    } else {
+      selectSystem('OTHER');
+      document.getElementById('customSystemInput').value = currentSys;
+    }
+
+    setStatus(run.status);
+    updateDurationPreview();
+
+    document.getElementById('formModeBadge').style.display = 'inline-flex';
+    document.getElementById('btnSubmitForm').textContent = '💾 Save Changes';
+    document.getElementById('btnCancelEdit').style.display = 'inline-block';
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetForm() {
+    isEditingMode = false;
+    document.getElementById('runForm').reset();
+    document.getElementById('editRunId').value = '';
+    selectSystem('B59');
+    document.getElementById('customSystemInput').value = '';
+    setStatus('PASSED');
+    setDefaultDateTime();
+    document.getElementById('loopCount').value = '1';
+    document.getElementById('formModeBadge').style.display = 'none';
+    document.getElementById('btnSubmitForm').textContent = '➕ Log Automation Run';
+    document.getElementById('btnCancelEdit').style.display = 'none';
+  }
+
+  async function deleteRun(id) {
+    const run = runs.find(r => r.id === id);
+    if (!run) return;
+    if (confirm(`Are you sure you want to delete the run for system ${run.system || ''} "${run.automationName}"?`)) {
+      if (isApiOnline) {
+        try {
+          await fetch(`/api/runs/${id}`, { method: 'DELETE' });
+          showToast(`Deleted run "${run.automationName}" from database`);
+          await loadRuns();
+          return;
+        } catch (e) {
+          console.warn('API delete failed, falling back', e);
+        }
+      }
+      runs = runs.filter(r => r.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(runs));
+      showToast(`Deleted run "${run.automationName}"`);
+      renderAll();
+    }
+  }
+
+  function renderAll() {
+    renderKPIs();
+    renderRunsTable();
+    renderBreakdowns();
+  }
+
+  function renderKPIs() {
+    const total = runs.length;
+    const passed = runs.filter(r => r.status === 'PASSED').length;
+    const failed = runs.filter(r => r.status === 'FAILED').length;
+    const totalLoops = runs.reduce((acc, r) => acc + (Number(r.loopCount) || 0), 0);
+    const passRate = total > 0 ? Math.round((passed / total) * 100) : 0;
+    const failRate = total > 0 ? Math.round((failed / total) * 100) : 0;
+    const avgLoops = total > 0 ? (totalLoops / total).toFixed(1) : 0;
+
+    const ticketSet = new Set();
+    let failTicketsCount = 0;
+    runs.forEach(r => {
+      if (r.jupiterTicket && r.jupiterTicket.trim()) {
+        const parts = r.jupiterTicket.split(',').map(s => s.trim()).filter(Boolean);
+        parts.forEach(p => ticketSet.add(p));
+        if (r.status === 'FAILED') failTicketsCount += parts.length;
+      }
+    });
+
+    document.getElementById('kpiTotalRuns').textContent = total;
+    document.getElementById('kpiTotalLoops').textContent = `${totalLoops} total loops`;
+    document.getElementById('kpiPassed').textContent = passed;
+    document.getElementById('kpiPassRate').textContent = `${passRate}% success rate`;
+    document.getElementById('kpiFailed').textContent = failed;
+    document.getElementById('kpiFailRate').textContent = `${failRate}% failure rate`;
+    document.getElementById('kpiTickets').textContent = ticketSet.size;
+    document.getElementById('kpiTicketsSub').textContent = `${failTicketsCount} tied to failures`;
+    document.getElementById('kpiAvgLoops').textContent = avgLoops;
+  }
+
+  function getFilteredAndSortedRuns() {
+    const search = document.getElementById('filterSearch').value.toLowerCase().trim();
+    const systemFilter = document.getElementById('filterSystem').value;
+    const statusFilter = document.getElementById('filterStatus').value;
+    const ticketFilter = document.getElementById('filterTickets').value;
+    const sortOrder = document.getElementById('sortOrder').value;
+
+    let filtered = runs.filter(run => {
+      const runSys = (run.system || run.targetNode || '').toUpperCase();
+      if (systemFilter !== 'ALL' && runSys !== systemFilter) return false;
+      if (statusFilter !== 'ALL' && run.status !== statusFilter) return false;
+      if (ticketFilter === 'WITH_TICKETS' && (!run.jupiterTicket || !run.jupiterTicket.trim())) return false;
+      if (ticketFilter === 'WITH_REF' && (!run.refCode || !run.refCode.trim())) return false;
+
+      if (search) {
+        const matchesSys = runSys.toLowerCase().includes(search);
+        const matchesName = run.automationName && run.automationName.toLowerCase().includes(search);
+        const matchesRef = run.refCode && run.refCode.toLowerCase().includes(search);
+        const matchesTicket = run.jupiterTicket && run.jupiterTicket.toLowerCase().includes(search);
+        const matchesNotes = run.notes && run.notes.toLowerCase().includes(search);
+        if (!matchesSys && !matchesName && !matchesRef && !matchesTicket && !matchesNotes) {
+          return false;
+        }
+      }
+      return true;
+    });
+
+    // Sort
+    filtered.sort((a, b) => {
+      const aStart = new Date(a.startDate || a.date || 0);
+      const bStart = new Date(b.startDate || b.date || 0);
+
+      if (sortOrder === 'date-desc') return bStart - aStart;
+      if (sortOrder === 'date-asc') return aStart - bStart;
+      if (sortOrder === 'duration-desc') {
+        const aDur = calculateDurationMinutes(a.startDate || a.date, a.endDate) || 0;
+        const bDur = calculateDurationMinutes(b.startDate || b.date, b.endDate) || 0;
+        return bDur - aDur;
+      }
+      if (sortOrder === 'loops-desc') return (Number(b.loopCount) || 0) - (Number(a.loopCount) || 0);
+      if (sortOrder === 'status') {
+        if (a.status === b.status) return bStart - aStart;
+        return a.status === 'FAILED' ? -1 : 1;
+      }
+      if (sortOrder === 'system') return (a.system || '').localeCompare(b.system || '');
+      if (sortOrder === 'name') return a.automationName.localeCompare(b.automationName);
+      return 0;
+    });
+
+    return filtered;
+  }
+
+  function formatTimeSnippet(dateStr) {
+    if (!dateStr) return '';
+    try {
+      const d = new Date(dateStr);
+      return d.toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+    } catch (e) {
+      return dateStr;
+    }
+  }
+
+  function renderRunsTable() {
+    const list = getFilteredAndSortedRuns();
+    const tbody = document.getElementById('runsTableBody');
+    const emptyState = document.getElementById('emptyState');
+    const countBadge = document.getElementById('runCountBadge');
+
+    countBadge.textContent = `${list.length} run${list.length === 1 ? '' : 's'}`;
+
+    if (list.length === 0) {
+      tbody.innerHTML = '';
+      emptyState.style.display = 'block';
+      return;
+    }
+
+    emptyState.style.display = 'none';
+
+    tbody.innerHTML = list.map(run => {
+      const isPass = run.status === 'PASSED';
+      const statusBadge = isPass 
+        ? `<span class="badge badge-pass">✅ Passed</span>` 
+        : `<span class="badge badge-fail">❌ Failed</span>`;
+
+      const sysName = run.system || run.targetNode || 'B59';
+      const sysBadge = `<span class="${getSystemBadgeClass(sysName)}">🖥️ ${escapeHtml(sysName)}</span>`;
+
+      // Format Date & Time & Duration
+      const startStr = run.startDate || run.date;
+      const endStr = run.endDate;
+      const startFormatted = formatTimeSnippet(startStr);
+      const endFormatted = endStr ? formatTimeSnippet(endStr).split(', ')[1] || formatTimeSnippet(endStr) : '';
+      const durationText = formatDurationText(startStr, endStr);
+
+      let timeHtml = `<div><strong>${startFormatted}</strong></div>`;
+      if (endStr) {
+        timeHtml += `<div style="font-size:11px; color:var(--text-muted);">&rarr; End: ${endFormatted}</div>`;
+      }
+      if (durationText) {
+        timeHtml += `<span class="badge-duration">⏱️ ${durationText}</span>`;
+      }
+
+      // Tickets badges
+      let ticketBadges = '<span style="color:var(--text-subtle);">&mdash;</span>';
+      if (run.jupiterTicket && run.jupiterTicket.trim()) {
+        const parts = run.jupiterTicket.split(',').map(t => t.trim()).filter(Boolean);
+        ticketBadges = parts.map(t => `
+          <a class="badge-ticket" title="Click to copy ticket ID" onclick="copyToClipboard('${escapeHtml(t)}', event)">
+            🪐 ${escapeHtml(t)}
+          </a>
+        `).join(' ');
+      }
+
+      // Ref code badge
+      const refBadge = run.refCode && run.refCode.trim() 
+        ? `<span class="badge-ref" title="Click to copy Ref Code" onclick="copyToClipboard('${escapeHtml(run.refCode)}', event)" style="cursor:pointer;">${escapeHtml(run.refCode)}</span>` 
+        : '<span style="color:var(--text-subtle);">&mdash;</span>';
+
+      const notesText = run.notes && run.notes.trim() 
+        ? `<div style="max-width:240px; white-space:normal; font-size:12px; color:var(--text);">${escapeHtml(run.notes)}</div>` 
+        : '<span style="color:var(--text-subtle);">&mdash;</span>';
+
+      return `
+        <tr>
+          <td style="white-space: nowrap; font-size: 12px; color: var(--text);">
+            ${timeHtml}
+          </td>
+          <td>${sysBadge}</td>
+          <td>
+            <strong style="color: var(--text);">${escapeHtml(run.automationName)}</strong>
+          </td>
+          <td>${statusBadge}</td>
+          <td>
+            <span class="badge-loop">${run.loopCount}×</span>
+          </td>
+          <td>${refBadge}</td>
+          <td>${ticketBadges}</td>
+          <td>${notesText}</td>
+          <td style="text-align: right; white-space: nowrap;">
+            <button class="btn btn-sm" onclick="editRun('${run.id}')" title="Edit this run">✏️</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteRun('${run.id}')" title="Delete run">🗑️</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderBreakdowns() {
+    // 1. Breakdown by System (B59, B502, B24, B205)
+    const sysMap = { 'B59': { total: 0, passed: 0, failed: 0, loops: 0 }, 'B502': { total: 0, passed: 0, failed: 0, loops: 0 }, 'B24': { total: 0, passed: 0, failed: 0, loops: 0 }, 'B205': { total: 0, passed: 0, failed: 0, loops: 0 } };
+    runs.forEach(r => {
+      const s = (r.system || r.targetNode || 'B59').toUpperCase();
+      if (!sysMap[s]) sysMap[s] = { total: 0, passed: 0, failed: 0, loops: 0 };
+      sysMap[s].total += 1;
+      sysMap[s].loops += (Number(r.loopCount) || 1);
+      if (r.status === 'PASSED') sysMap[s].passed += 1;
+      else sysMap[s].failed += 1;
+    });
+
+    const sysListEl = document.getElementById('breakdownSystemList');
+    const sysKeys = ['B59', 'B502', 'B24', 'B205', ...Object.keys(sysMap).filter(k => !['B59', 'B502', 'B24', 'B205'].includes(k))];
+
+    sysListEl.innerHTML = sysKeys.map(key => {
+      const item = sysMap[key] || { total: 0, passed: 0, failed: 0, loops: 0 };
+      const rate = item.total > 0 ? Math.round((item.passed / item.total) * 100) : 0;
+      return `
+        <div class="breakdown-item">
+          <div style="flex: 1; padding-right: 12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="${getSystemBadgeClass(key)}">🖥️ ${escapeHtml(key)}</span>
+              <span style="font-weight:600; font-size:12px;">${item.total > 0 ? `${rate}% (${item.passed}/${item.total})` : '0 runs'}</span>
+            </div>
+            <div class="breakdown-bar-bg">
+              <div class="breakdown-bar-fill" style="width: ${rate}%; background: ${item.total === 0 ? 'transparent' : rate === 100 ? 'var(--ok)' : rate >= 50 ? 'var(--warning)' : 'var(--fail)'};"></div>
+            </div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">
+              ${item.loops} loop cycles &bull; ${item.failed} failure${item.failed === 1 ? '' : 's'}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // 2. Breakdown by Automation
+    const autoMap = {};
+    runs.forEach(r => {
+      const name = r.automationName || 'Unknown';
+      if (!autoMap[name]) autoMap[name] = { total: 0, passed: 0, failed: 0, loops: 0 };
+      autoMap[name].total += 1;
+      autoMap[name].loops += (Number(r.loopCount) || 1);
+      if (r.status === 'PASSED') autoMap[name].passed += 1;
+      else autoMap[name].failed += 1;
+    });
+
+    const autoListEl = document.getElementById('breakdownAutomationList');
+    const autoKeys = Object.keys(autoMap).sort((a, b) => autoMap[b].total - autoMap[a].total);
+
+    if (autoKeys.length === 0) {
+      autoListEl.innerHTML = '<div style="color:var(--text-muted); font-size:13px;">No automation data recorded.</div>';
+    } else {
+      autoListEl.innerHTML = autoKeys.map(key => {
+        const item = autoMap[key];
+        const rate = Math.round((item.passed / item.total) * 100);
+        return `
+          <div class="breakdown-item">
+            <div style="flex: 1; padding-right: 12px;">
+              <div style="display:flex; justify-content:space-between; font-weight:600;">
+                <span>${escapeHtml(key)}</span>
+                <span>${rate}% (${item.passed}/${item.total})</span>
+              </div>
+              <div class="breakdown-bar-bg">
+                <div class="breakdown-bar-fill" style="width: ${rate}%; background: ${rate === 100 ? 'var(--ok)' : rate >= 50 ? 'var(--warning)' : 'var(--fail)'};"></div>
+              </div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">
+                ${item.loops} loop cycles &bull; ${item.failed} failure${item.failed === 1 ? '' : 's'}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 3. Breakdown of Tickets & Failures
+    const ticketListEl = document.getElementById('breakdownTicketsList');
+    const failedRunsWithDetails = runs.filter(r => r.status === 'FAILED' || (r.jupiterTicket && r.jupiterTicket.trim()));
+
+    if (failedRunsWithDetails.length === 0) {
+      ticketListEl.innerHTML = '<div style="color:var(--text-muted); font-size:13px;">No failures or Jupiter tickets recorded yet. 🎉</div>';
+    } else {
+      ticketListEl.innerHTML = failedRunsWithDetails.slice(0, 6).map(r => {
+        const sys = r.system || r.targetNode || 'B59';
+        return `
+          <div class="breakdown-item">
+            <div>
+              <div style="font-weight:600; display:flex; align-items:center; gap:6px;">
+                <span class="${getSystemBadgeClass(sys)}" style="font-size:10px; padding:1px 5px;">${escapeHtml(sys)}</span>
+                <span>${escapeHtml(r.automationName)}</span>
+                ${r.status === 'FAILED' ? '<span class="badge badge-fail" style="font-size:10px; padding:1px 5px;">FAIL</span>' : '<span class="badge badge-pass" style="font-size:10px; padding:1px 5px;">PASS</span>'}
+              </div>
+              <div style="margin-top:4px; display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
+                ${r.refCode ? `<span class="badge-ref" style="font-size:11px;">${escapeHtml(r.refCode)}</span>` : ''}
+                ${r.jupiterTicket ? `<span class="badge-ticket" style="font-size:11px;">🪐 ${escapeHtml(r.jupiterTicket)}</span>` : ''}
+              </div>
+            </div>
+            <div style="font-size:11px; color:var(--text-muted); text-align:right;">
+              ${r.loopCount} loop${r.loopCount === 1 ? '' : 's'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  function copyToClipboard(text, event) {
+    if (event) event.stopPropagation();
+    navigator.clipboard.writeText(text).then(() => {
+      showToast(`Copied "${text}" to clipboard!`);
+    }).catch(() => {
+      showToast(`Failed to copy to clipboard`);
+    });
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => {
+      toast.style.display = 'none';
+    }, 2800);
+  }
+
+  function exportCSV() {
+    if (runs.length === 0) {
+      showToast('No runs to export');
+      return;
+    }
+    const headers = ['Start Time', 'End Time', 'Duration', 'System', 'Automation Name', 'Status', 'Loop Count', 'Failure Ref Code', 'Jupiter Ticket', 'Notes'];
+    const rows = runs.map(r => {
+      const startStr = r.startDate || r.date || '';
+      const endStr = r.endDate || '';
+      const dur = formatDurationText(startStr, endStr) || '';
+      return [
+        `"${startStr}"`,
+        `"${endStr}"`,
+        `"${dur}"`,
+        `"${(r.system || r.targetNode || '').replace(/"/g, '""')}"`,
+        `"${(r.automationName || '').replace(/"/g, '""')}"`,
+        `"${r.status || ''}"`,
+        r.loopCount || 1,
+        `"${(r.refCode || '').replace(/"/g, '""')}"`,
+        `"${(r.jupiterTicket || '').replace(/"/g, '""')}"`,
+        `"${(r.notes || '').replace(/"/g, '""')}"`
+      ];
+    });
+
+    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `december_automation_runs_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('Exported CSV successfully!');
+  }
+
+  function exportJSON() {
+    if (runs.length === 0) {
+      showToast('No runs to export');
+      return;
+    }
+    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(runs, null, 2));
+    const dlAnchor = document.createElement('a');
+    dlAnchor.setAttribute('href', dataStr);
+    dlAnchor.setAttribute('download', `december_automation_runs_${new Date().toISOString().slice(0, 10)}.json`);
+    document.body.appendChild(dlAnchor);
+    dlAnchor.click();
+    dlAnchor.remove();
+    showToast('Exported JSON backup!');
+  }
+
+  function triggerImport() {
+    document.getElementById('importFileInput').click();
+  }
+
+  function handleFileImport(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      try {
+        const importedData = JSON.parse(e.target.result);
+        if (Array.isArray(importedData)) {
+          if (isApiOnline) {
+            try {
+              const res = await fetch('/api/runs/import', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(importedData)
+              });
+              if (res.ok) {
+                showToast(`Imported ${importedData.length} runs to central database!`);
+                await loadRuns();
+                return;
+              }
+            } catch (err) {
+              console.warn('API import failed, storing locally', err);
+            }
+          }
+          runs = importedData;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(runs));
+          renderAll();
+          showToast(`Successfully imported ${importedData.length} runs!`);
+        } else {
+          showToast('Invalid format: JSON must be an array of runs.');
+        }
+      } catch (err) {
+        showToast('Error parsing JSON file.');
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+
+  async function clearAllRuns() {
+    if (confirm('Are you sure you want to clear all December automation runs? You can export a JSON backup first.')) {
+      if (isApiOnline) {
+        try {
+          await fetch('/api/runs', { method: 'DELETE' });
+          showToast('Cleared all runs in central database.');
+          await loadRuns();
+          return;
+        } catch (e) {
+          console.warn('API clear failed, clearing local', e);
+        }
+      }
+      runs = [];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(runs));
+      renderAll();
+      showToast('Cleared all runs.');
+    }
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  // Run on load
+  window.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
