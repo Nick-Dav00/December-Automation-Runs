@@ -34,6 +34,33 @@
       --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
     }
 
+    [data-theme="dark"] {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-subtle: #1e293b;
+      --border: #334155;
+      --border-focus: #60a5fa;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --ok: #4ade80;
+      --ok-bg: rgba(34, 197, 94, 0.18);
+      --ok-border: rgba(74, 222, 128, 0.35);
+      --fail: #f87171;
+      --fail-bg: rgba(239, 68, 68, 0.18);
+      --fail-border: rgba(248, 113, 113, 0.35);
+      --warning: #fbbf24;
+      --warning-bg: rgba(245, 158, 11, 0.18);
+      --warning-border: rgba(251, 191, 36, 0.35);
+      --ticket: #c084fc;
+      --ticket-bg: rgba(168, 85, 247, 0.18);
+      --ticket-border: rgba(192, 132, 252, 0.35);
+      --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.4);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -41,11 +68,111 @@
       color: var(--text);
       line-height: 1.5;
       padding: 24px 16px 60px;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .container {
       max-width: 1240px;
       margin: 0 auto;
+      position: relative;
+    }
+
+    /* Top Utility Bar with Theme Switch in Top Right */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .theme-toggle-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      box-shadow: var(--shadow);
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .theme-toggle-switch:hover {
+      border-color: var(--accent);
+      background: var(--surface-subtle);
+      transform: translateY(-1px);
+    }
+    .theme-switch-track {
+      width: 34px;
+      height: 18px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.2s ease;
+      display: inline-block;
+    }
+    .theme-switch-thumb {
+      width: 14px;
+      height: 14px;
+      background: #ffffff;
+      border-radius: 50%;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+    [data-theme="dark"] .theme-switch-track {
+      background: var(--accent);
+    }
+    [data-theme="dark"] .theme-switch-thumb {
+      transform: translateX(16px);
+      background: #ffffff;
+    }
+    [data-theme="dark"] .theme-toggle-switch {
+      background: #1e293b;
+      border-color: #3b82f6;
+      color: #f8fafc;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .nav-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .nav-tab-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+    .nav-tab-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: var(--border);
+      box-shadow: var(--shadow);
     }
 
     /* Header */
@@ -348,6 +475,7 @@
       border: 2px solid var(--border);
       border-radius: var(--radius);
       background: var(--surface);
+      color: var(--text);
       cursor: pointer;
       text-align: center;
       display: flex;
@@ -355,6 +483,9 @@
       justify-content: center;
       gap: 6px;
       transition: all 0.15s ease;
+    }
+    .status-btn:hover {
+      background: var(--surface-subtle);
     }
     .status-btn.pass-btn.active {
       background: var(--ok-bg);
@@ -565,6 +696,40 @@
       margin-top: 3px;
     }
 
+    /* Table Notes Callout Bubble */
+    .notes-cell-container {
+      min-width: 250px;
+      max-width: 380px;
+    }
+    .notes-bubble {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      word-break: break-word;
+      white-space: normal;
+    }
+    .notes-bubble .notes-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      opacity: 0.85;
+    }
+    .notes-bubble .notes-body {
+      flex: 1;
+    }
+    [data-theme="dark"] .notes-bubble {
+      background: #172033;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+
     /* Empty state */
     .empty-state {
       padding: 40px 20px;
@@ -611,6 +776,135 @@
       border-radius: 999px;
     }
 
+    /* Dark Theme Component Overrides */
+    [data-theme="dark"] tr:hover td {
+      background: #172033;
+    }
+    [data-theme="dark"] .form-control {
+      background: #0f172a;
+      color: #f8fafc;
+      border-color: #334155;
+    }
+    [data-theme="dark"] .form-control option {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    [data-theme="dark"] .failure-section {
+      background: rgba(239, 68, 68, 0.08);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+    [data-theme="dark"] .badge-duration {
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border-color: rgba(125, 211, 252, 0.3);
+    }
+    [data-theme="dark"] .badge-system-b59 {
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+      border-color: rgba(147, 197, 253, 0.3);
+    }
+    [data-theme="dark"] .badge-system-b502 {
+      background: rgba(168, 85, 247, 0.15);
+      color: #d8b4fe;
+      border-color: rgba(216, 180, 254, 0.3);
+    }
+    [data-theme="dark"] .badge-system-b24 {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+      border-color: rgba(134, 239, 172, 0.3);
+    }
+    [data-theme="dark"] .badge-system-b205 {
+      background: rgba(249, 115, 22, 0.15);
+      color: #fdba74;
+      border-color: rgba(253, 186, 116, 0.3);
+    }
+    [data-theme="dark"] .badge-system-other {
+      background: #1e293b;
+      color: #cbd5e1;
+      border-color: #475569;
+    }
+    [data-theme="dark"] .badge-ref {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+    [data-theme="dark"] .badge-loop {
+      background: #1e293b;
+      color: #cbd5e1;
+      border-color: #475569;
+    }
+    [data-theme="dark"] .system-tab {
+      background: #111827;
+      border-color: #334155;
+      color: #94a3b8;
+    }
+    [data-theme="dark"] .system-tab:hover {
+      background: #1e293b;
+      border-color: #475569;
+      color: #f8fafc;
+    }
+    [data-theme="dark"] .system-tab.active[data-system="B59"] {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border-color: #3b82f6;
+    }
+    [data-theme="dark"] .system-tab.active[data-system="B502"] {
+      background: rgba(168, 85, 247, 0.2);
+      color: #d8b4fe;
+      border-color: #a855f7;
+    }
+    [data-theme="dark"] .system-tab.active[data-system="B24"] {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      border-color: #22c55e;
+    }
+    [data-theme="dark"] .system-tab.active[data-system="B205"] {
+      background: rgba(249, 115, 22, 0.2);
+      color: #fdba74;
+      border-color: #f97316;
+    }
+    [data-theme="dark"] .system-tab.active[data-system="OTHER"] {
+      background: #1e293b;
+      color: #f8fafc;
+      border-color: #3b82f6;
+    }
+    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-danger) {
+      background: #1e293b;
+      color: #f8fafc;
+      border-color: #334155;
+    }
+    [data-theme="dark"] .btn:not(.btn-primary):not(.btn-danger):hover {
+      background: #334155;
+      border-color: #475569;
+    }
+    [data-theme="dark"] .btn-danger {
+      background: #111827;
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.4);
+    }
+    [data-theme="dark"] .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.2);
+    }
+    [data-theme="dark"] .status-btn {
+      background: #111827;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+    [data-theme="dark"] .status-btn:hover {
+      background: #1e293b;
+      border-color: #475569;
+    }
+    [data-theme="dark"] .status-btn.pass-btn.active {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: #4ade80;
+      color: #4ade80;
+    }
+    [data-theme="dark"] .status-btn.fail-btn.active {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: #f87171;
+      color: #f87171;
+    }
+
     /* Toast notification */
     #toast {
       position: fixed;
@@ -625,6 +919,11 @@
       display: none;
       z-index: 1000;
       animation: slideUp 0.2s ease;
+    }
+    [data-theme="dark"] #toast {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #f8fafc;
     }
     @keyframes slideUp {
       from { transform: translateY(12px); opacity: 0; }
@@ -644,15 +943,41 @@
 <body>
 
 <div class="container">
+  <!-- Top Utility Bar with Sync Status (Left) and Theme Switch (Top Right) -->
+  <div class="top-bar">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span id="syncStatusBadge" class="badge" style="background: #f1f5f9; color: #475569; font-size: 11px;">
+        ⏳ Connecting...
+      </span>
+    </div>
+    <!-- Top Right Light / Dark Mode Switch -->
+    <div>
+      <button id="themeToggleBtn" class="theme-toggle-switch" onclick="toggleTheme()" title="Toggle between Dark and Light mode">
+        <span id="themeIcon">🌙</span>
+        <span id="themeToggleText">Dark Mode</span>
+        <span class="theme-switch-track">
+          <span class="theme-switch-thumb"></span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs (Home Dashboard vs Test Activity Calendar) -->
+  <div class="nav-tabs">
+    <a href="index.html" class="nav-tab-btn active">
+      🏠 Dashboard (Home)
+    </a>
+    <a href="calendar.html" class="nav-tab-btn">
+      📈 Test Activity Calendar
+    </a>
+  </div>
+
   <!-- Header -->
   <header>
     <div class="header-title">
       <h1>
-        <span>⚡ December Automation Runs</span>
-        <span class="tag">Dec 2026</span>
-        <span id="syncStatusBadge" class="badge" style="background: #f1f5f9; color: #475569; font-size: 11px;">
-          ⏳ Connecting...
-        </span>
+        <span id="pageMainHeading">⚡ Automation Runs</span>
+        <span class="tag" id="pageMonthTag"></span>
       </h1>
       <p>Power service team dashboard for automation runs on systems <strong>B59, B502, B24, B205</strong> Created by Nicholas Davila</p>
     </div>
@@ -894,7 +1219,7 @@
       <div class="panel">
         <div class="panel-header">
           <h2 class="panel-title">
-            <span>📋 December Run History</span>
+            <span id="historyPanelHeading">📋 Run History</span>
             <span id="runCountBadge" class="badge" style="background: #e2e8f0; color: #334155;">0 runs</span>
           </h2>
           <div>
@@ -1079,8 +1404,60 @@
     }
   ];
 
+  // Theme Management
+  const THEME_KEY = 'tracker_theme_preference';
+
+  function initTheme() {
+    const saved = localStorage.getItem(THEME_KEY);
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const theme = saved || (prefersDark ? 'dark' : 'light');
+    applyTheme(theme);
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem(THEME_KEY, theme);
+    const txt = document.getElementById('themeToggleText');
+    const icon = document.getElementById('themeIcon');
+    if (theme === 'dark') {
+      if (txt) txt.textContent = 'Light Mode';
+      if (icon) icon.textContent = '☀️';
+    } else {
+      if (txt) txt.textContent = 'Dark Mode';
+      if (icon) icon.textContent = '🌙';
+    }
+  }
+
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
+    const next = current === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    showToast(`Switched to ${next === 'dark' ? 'Dark' : 'Light'} Mode`);
+  }
+
+  // Dynamic Month and Year Management
+  function updateDynamicMonthTitles() {
+    const now = new Date();
+    const fullMonth = now.toLocaleString('en-US', { month: 'long' });
+    const shortMonth = now.toLocaleString('en-US', { month: 'short' });
+    const year = now.getFullYear();
+
+    const headingEl = document.getElementById('pageMainHeading');
+    if (headingEl) headingEl.textContent = `⚡ ${fullMonth} Automation Runs`;
+
+    const tagEl = document.getElementById('pageMonthTag');
+    if (tagEl) tagEl.textContent = `${shortMonth} ${year}`;
+
+    const historyHeadingEl = document.getElementById('historyPanelHeading');
+    if (historyHeadingEl) historyHeadingEl.textContent = `📋 ${fullMonth} Run History`;
+
+    document.title = `${fullMonth} Automation Run Tracker`;
+  }
+
   // Initialize
   async function init() {
+    initTheme();
+    updateDynamicMonthTitles();
     setDefaultDateTime();
     await loadRuns();
     renderAll();
@@ -1566,8 +1943,13 @@
         ? `<span class="badge-ref" title="Click to copy Ref Code" onclick="copyToClipboard('${escapeHtml(run.refCode)}', event)" style="cursor:pointer;">${escapeHtml(run.refCode)}</span>` 
         : '<span style="color:var(--text-subtle);">&mdash;</span>';
 
-      const notesText = run.notes && run.notes.trim() 
-        ? `<div style="max-width:240px; white-space:normal; font-size:12px; color:var(--text);">${escapeHtml(run.notes)}</div>` 
+      const notesText = run.notes && run.notes.trim()
+        ? `<div class="notes-cell-container">
+             <div class="notes-bubble">
+               <span class="notes-icon">📝</span>
+               <span class="notes-body">${escapeHtml(run.notes)}</span>
+             </div>
+           </div>`
         : '<span style="color:var(--text-subtle);">&mdash;</span>';
 
       return `
@@ -1748,7 +2130,8 @@
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `december_automation_runs_${new Date().toISOString().slice(0, 10)}.csv`);
+    const monthPrefix = new Date().toLocaleString('en-US', { month: 'short' }).toLowerCase();
+    link.setAttribute('download', `${monthPrefix}_automation_runs_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -1763,7 +2146,8 @@
     const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(runs, null, 2));
     const dlAnchor = document.createElement('a');
     dlAnchor.setAttribute('href', dataStr);
-    dlAnchor.setAttribute('download', `december_automation_runs_${new Date().toISOString().slice(0, 10)}.json`);
+    const monthPrefix = new Date().toLocaleString('en-US', { month: 'short' }).toLowerCase();
+    dlAnchor.setAttribute('download', `${monthPrefix}_automation_runs_${new Date().toISOString().slice(0, 10)}.json`);
     document.body.appendChild(dlAnchor);
     dlAnchor.click();
     dlAnchor.remove();
@@ -1815,7 +2199,7 @@
   }
 
   async function clearAllRuns() {
-    if (confirm('Are you sure you want to clear all December automation runs? You can export a JSON backup first.')) {
+    if (confirm('Are you sure you want to clear all automation runs? You can export a JSON backup first.')) {
       if (isApiOnline) {
         try {
           await fetch('/api/runs', { method: 'DELETE' });
