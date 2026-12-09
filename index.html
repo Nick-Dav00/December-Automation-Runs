@@ -743,6 +743,43 @@
       margin-bottom: 12px;
     }
 
+    /* Suggested Next Runs */
+    .suggestions-panel {
+      margin-bottom: 24px;
+    }
+    .suggestions-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+    }
+    @media (max-width: 1024px) {
+      .suggestions-list {
+        grid-template-columns: 1fr;
+      }
+    }
+    .suggestion-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 13px;
+    }
+    .suggestion-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .suggestion-when,
+    .suggestion-hint {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
     /* Analytics / Breakdown Sections */
     .analytics-grid {
       display: grid;
@@ -1027,6 +1064,15 @@
     </div>
   </div>
 
+  <!-- Suggested Runs -->
+  <div class="panel suggestions-panel">
+    <div class="panel-header">
+      <h2 class="panel-title"><span>💡 Suggested Next Runs</span></h2>
+      <span class="suggestion-hint">Never run first, then longest since last run</span>
+    </div>
+    <div id="suggestionsList" class="suggestions-list"></div>
+  </div>
+
   <!-- Main Content Grid: Form (Left) & Run History (Right) -->
   <div class="main-grid">
     
@@ -1083,21 +1129,23 @@
             type="text" 
             id="automationName" 
             class="form-control" 
-            placeholder="e.g. OPEN_FRU, BMC_RESET, POWER_CYCLE..." 
+            placeholder="e.g. PSU ACDL, BMC reboot, Cold micro resets..."
             required 
             list="automationSuggestions"
             autocomplete="off"
           >
           <datalist id="automationSuggestions">
-            <option value="BMC_RESET">
-            <option value="OPEN_FRU">
-            <option value="POWER_CYCLE">
-            <option value="MEMORY_DIAG">
-            <option value="CHASSIS_INVENTORY">
-            <option value="PCIE_LINK_TEST">
-            <option value="FIRMWARE_FLASH">
-            <option value="THERMAL_STRESS_TEST">
-            <option value="HOST_BOOT_SEQUENCE">
+            <option value="Cold micro resets">
+            <option value="Warm micro resets">
+            <option value="BMC reboot">
+            <option value="BMC takeover no dump">
+            <option value="BMC takeover with dump">
+            <option value="PPC ACDL">
+            <option value="IPC ACDL">
+            <option value="PSU ACDL">
+            <option value="Switch ACDL">
+            <option value="CCA ACDL">
+            <option value="PDU ACDL">
           </datalist>
           <div class="help-text">Type or select the automation test/workflow name.</div>
         </div>
@@ -1785,8 +1833,74 @@
 
   function renderAll() {
     renderKPIs();
+    renderSuggestions();
     renderRunsTable();
     renderBreakdowns();
+  }
+
+  const SUGGEST_SYSTEMS = ['B59', 'B502', 'B24', 'B205'];
+  const SUGGEST_AUTOMATIONS = [
+    'Cold micro resets', 'Warm micro resets', 'BMC reboot',
+    'BMC takeover no dump', 'BMC takeover with dump',
+    'PPC ACDL', 'IPC ACDL', 'PSU ACDL', 'Switch ACDL', 'CCA ACDL', 'PDU ACDL'
+  ];
+
+  function renderSuggestions() {
+    const listEl = document.getElementById('suggestionsList');
+    if (!listEl) return;
+
+    // Latest run per (system x automation), names matched case-insensitively
+    const lastRun = {};
+    runs.forEach(r => {
+      const sys = String(r.system || r.targetNode || '').toUpperCase();
+      const name = String(r.automationName || '').trim().toLowerCase();
+      const ts = new Date(r.startDate || r.date).getTime();
+      if (!sys || !name || isNaN(ts)) return;
+      const key = sys + '|' + name;
+      if (!lastRun[key] || ts > lastRun[key].ts) lastRun[key] = { ts, status: r.status };
+    });
+
+    const now = Date.now();
+    const items = [];
+    SUGGEST_SYSTEMS.forEach(sys => {
+      SUGGEST_AUTOMATIONS.forEach(name => {
+        const last = lastRun[sys + '|' + name.toLowerCase()];
+        items.push({
+          sys, name,
+          never: !last,
+          days: last ? Math.max(0, Math.floor((now - last.ts) / 86400000)) : Infinity,
+          failed: !!last && last.status === 'FAILED'
+        });
+      });
+    });
+
+    // Never run first, then longest since last run; keep original order on ties
+    items.sort((a, b) => (b.days - a.days) || 0);
+    // Infinity - Infinity is NaN -> treated as 0 by "|| 0"
+
+    const top = items.slice(0, 6);
+    listEl.innerHTML = top.map(s => {
+      const when = s.never ? 'Never run' : (s.days === 0 ? 'Last run today' : `Last run ${s.days} day${s.days === 1 ? '' : 's'} ago`);
+      const failTag = s.failed ? '<span class="badge badge-fail">Last run failed</span>' : '';
+      return `
+        <div class="suggestion-item">
+          <div class="suggestion-info">
+            <span class="${getSystemBadgeClass(s.sys)}">${escapeHtml(s.sys)}</span>
+            <strong>${escapeHtml(s.name)}</strong>
+            <span class="suggestion-when">${when}</span>
+            ${failTag}
+          </div>
+          <button type="button" class="btn btn-sm" onclick="useSuggestion('${s.sys}', '${s.name}')">Log this</button>
+        </div>`;
+    }).join('');
+  }
+
+  function useSuggestion(system, name) {
+    selectSystem(system);
+    const input = document.getElementById('automationName');
+    input.value = name;
+    input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    input.focus();
   }
 
   function renderKPIs() {
