@@ -1845,6 +1845,20 @@
     'PPC ACDL', 'IPC ACDL', 'PSU ACDL', 'Switch ACDL', 'CCA ACDL', 'PDU ACDL'
   ];
 
+  // Map free-typed names (singular/plural, extra words, any case) to the official names
+  function canonicalAutomation(raw) {
+    const n = String(raw || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    if (n.includes('micro') && n.includes('cold')) return 'cold micro resets';
+    if (n.includes('micro') && n.includes('warm')) return 'warm micro resets';
+    if (n.includes('bmc') && n.includes('reboot')) return 'bmc reboot';
+    if (n.includes('takeover')) {
+      return /\bno ?dump\b/.test(n) ? 'bmc takeover no dump' : (n.includes('dump') ? 'bmc takeover with dump' : n);
+    }
+    const acdl = n.match(/\b(ppc|ipc|psu|switch|cca|pdu)\b.*\bacdl\b|\bacdl\b.*\b(ppc|ipc|psu|switch|cca|pdu)\b/);
+    if (acdl) return (acdl[1] || acdl[2]) + ' acdl';
+    return n;
+  }
+
   function renderSuggestions() {
     const listEl = document.getElementById('suggestionsList');
     if (!listEl) return;
@@ -1853,7 +1867,7 @@
     const lastRun = {};
     runs.forEach(r => {
       const sys = String(r.system || r.targetNode || '').toUpperCase();
-      const name = String(r.automationName || '').trim().toLowerCase();
+      const name = canonicalAutomation(r.automationName);
       const ts = new Date(r.startDate || r.date).getTime();
       if (!sys || !name || isNaN(ts)) return;
       const key = sys + '|' + name;
@@ -1864,7 +1878,7 @@
     const items = [];
     SUGGEST_SYSTEMS.forEach(sys => {
       SUGGEST_AUTOMATIONS.forEach(name => {
-        const last = lastRun[sys + '|' + name.toLowerCase()];
+        const last = lastRun[sys + '|' + canonicalAutomation(name)];
         items.push({
           sys, name,
           never: !last,
@@ -1874,11 +1888,23 @@
       });
     });
 
-    // Never run first, then longest since last run; keep original order on ties
+    // Never run first, then longest since last run (Infinity - Infinity is NaN -> 0)
     items.sort((a, b) => (b.days - a.days) || 0);
-    // Infinity - Infinity is NaN -> treated as 0 by "|| 0"
 
-    const top = items.slice(0, 6);
+    // Guarantee the best suggestion for every system, then fill the remaining
+    // slots by rank, preferring systems that have fewer picks so far.
+    const top = SUGGEST_SYSTEMS.map(sys => items.find(i => i.sys === sys));
+    const picksPerSystem = {};
+    top.forEach(i => { picksPerSystem[i.sys] = 1; });
+    while (top.length < 6) {
+      const remaining = items.filter(i => !top.includes(i));
+      if (!remaining.length) break;
+      remaining.sort((a, b) =>
+        ((b.days - a.days) || 0) || (picksPerSystem[a.sys] - picksPerSystem[b.sys]));
+      top.push(remaining[0]);
+      picksPerSystem[remaining[0].sys]++;
+    }
+    top.sort((a, b) => (b.days - a.days) || 0);
     listEl.innerHTML = top.map(s => {
       const when = s.never ? 'Never run' : (s.days === 0 ? 'Last run today' : `Last run ${s.days} day${s.days === 1 ? '' : 's'} ago`);
       const failTag = s.failed ? '<span class="badge badge-fail">Last run failed</span>' : '';
