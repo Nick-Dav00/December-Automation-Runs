@@ -1146,6 +1146,13 @@
             <option value="Switch ACDL">
             <option value="CCA ACDL">
             <option value="PDU ACDL">
+            <option value="Open FRU PSU">
+            <option value="Open FRU Fan">
+            <option value="Open FRU BMC">
+            <option value="Open FRU PPC">
+            <option value="Open FRU IPC">
+            <option value="Open FRU CCA">
+            <option value="Open FRU PDU">
           </datalist>
           <div class="help-text">Type or select the automation test/workflow name.</div>
         </div>
@@ -1842,12 +1849,24 @@
   const SUGGEST_AUTOMATIONS = [
     'Cold micro resets', 'Warm micro resets', 'BMC reboot',
     'BMC takeover no dump', 'BMC takeover with dump',
-    'PPC ACDL', 'IPC ACDL', 'PSU ACDL', 'Switch ACDL', 'CCA ACDL', 'PDU ACDL'
+    'PPC ACDL', 'IPC ACDL', 'PSU ACDL', 'Switch ACDL', 'CCA ACDL', 'PDU ACDL',
+    'Open FRU PSU', 'Open FRU Fan', 'Open FRU BMC', 'Open FRU PPC',
+    'Open FRU IPC', 'Open FRU CCA', 'Open FRU PDU'
   ];
+
+  // Air-cooled systems have no CCA, so CCA automations don't apply to them
+  const SUGGEST_EXCLUDED = {
+    B502: ['CCA ACDL', 'Open FRU CCA'],
+    B205: ['CCA ACDL', 'Open FRU CCA']
+  };
 
   // Map free-typed names (singular/plural, extra words, any case) to the official names
   function canonicalAutomation(raw) {
     const n = String(raw || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    if (n.includes('fru')) {
+      const fru = n.match(/\b(psu|fan|bmc|ppc|ipc|cca|pdu)\b/);
+      if (fru) return 'open fru ' + fru[1];
+    }
     if (n.includes('micro') && n.includes('cold')) return 'cold micro resets';
     if (n.includes('micro') && n.includes('warm')) return 'warm micro resets';
     if (n.includes('bmc') && n.includes('reboot')) return 'bmc reboot';
@@ -1878,6 +1897,8 @@
     const items = [];
     SUGGEST_SYSTEMS.forEach(sys => {
       SUGGEST_AUTOMATIONS.forEach(name => {
+        if ((SUGGEST_EXCLUDED[sys] || []).includes(name)) return;
+
         const last = lastRun[sys + '|' + canonicalAutomation(name)];
         items.push({
           sys, name,
